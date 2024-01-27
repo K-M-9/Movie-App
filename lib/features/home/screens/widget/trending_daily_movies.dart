@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_project/core/services/cubit/moviecubit.dart';
-import 'package:flutter_project/core/services/cubit/moviestate.dart';
+import 'package:flutter_project/core/services/cubit/trending_day_movies_cubit.dart';
 import 'package:flutter_project/core/utils/app_colors.dart';
 import 'package:flutter_project/core/utils/app_text_style.dart';
 import 'package:flutter_project/features/movie_details/screens/details_screen.dart';
@@ -11,9 +10,9 @@ class TrendingDailyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<MoviesCubit, MoviesStat>(
+    return BlocBuilder<TrendingDayMoviesCubit, TrendingDayMoviesStates>(
       builder: (context, state) {
-        if (state is MoviesTSuccessState) {
+        if (state is TrendingDayMoviesSuccessState) {
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Padding(
@@ -32,7 +31,7 @@ class TrendingDailyScreen extends StatelessWidget {
                           Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (context) => MovieDetails()));
+                                  builder: (context) => const MovieDetails()));
                         },
                         child: Container(
                           height: 155,
@@ -55,7 +54,9 @@ class TrendingDailyScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              state.movies[index].title ?? "NNN",
+                              (state.movies[index].title?.length ?? 1) > 20
+                                  ? '${state.movies[index].title!.substring(0, 20)} ...'
+                                  : state.movies[index].title ?? "Not Found",
                               style: AppTextStyle.semiBold(
                                 color: AppColors.lightYellow,
                                 fontSize: 17,
@@ -72,7 +73,7 @@ class TrendingDailyScreen extends StatelessWidget {
                                   size: 20,
                                 ),
                                 Text(
-                                  ' ${state.movies[index].voteAverage ?? "MMM"} | ',
+                                  ' ${state.movies[index].voteAverage ?? "Not Found"} | ',
                                   style: AppTextStyle.semiBold(
                                     color: AppColors.lightYellow,
                                   ),
@@ -81,8 +82,9 @@ class TrendingDailyScreen extends StatelessWidget {
                                   width: 3,
                                 ),
                                 Text(
-                                  state.movies[index].originalLanguage ??
-                                      "eeee",
+                                  state.movies[index].originalLanguage
+                                          ?.toUpperCase() ??
+                                      "Not Found",
                                   style: AppTextStyle.medium(
                                     color: AppColors.lightRed,
                                   ),
@@ -104,10 +106,21 @@ class TrendingDailyScreen extends StatelessWidget {
               ),
             ),
           );
-        } else if (state is MoviesInitialState) {
+        } else if (state is TrendingDayMoviesInitialState) {
           return const Center(child: CircularProgressIndicator());
         } else {
-          return const Text('Noo');
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Text(
+                'Sorry Not Found',
+                style: AppTextStyle.semiBold(
+                  color: Colors.red,
+                  fontSize: 25,
+                ),
+              ),
+            ),
+          );
         }
       },
     );
